@@ -76,7 +76,7 @@ export default function Signup() {
         />
 
         <InputRightElement h="full">
-          <Button varian={"ghost"} size={"sm"} onClick={() => setShowPassword(!showPassword)}>
+          <Button size={"sm"} onClick={() => setShowPassword(!showPassword)}>
             {showPassword ? <ViewIcon /> : <ViewOffIcon /> }
 
           </Button>

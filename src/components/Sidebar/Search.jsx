@@ -1,75 +1,123 @@
-import { SearchLogo } from '../../assets/constants';
-import {Box, Button, Flex, FormControl, Input, Modal, ModalBody, ModalCloseButton, ModalContent, ModalHeader, ModalOverlay, Tooltip, useDisclosure} from "@chakra-ui/react";
-import useSearchUser from '../../hooks/useSearchUser';
-import { useRef } from 'react';
-import SuggestedUser from '../SuggestedUsers/SuggestedUser';
+import { useEffect, useState, useCallback } from "react";
+import {
+  VStack,
+  Tooltip,
+  Box,
+  Flex,
+  Modal,
+  ModalOverlay,
+  ModalContent,
+  ModalHeader,
+  ModalCloseButton,
+  ModalBody,
+  useDisclosure,
+  Avatar,
+  FormControl,
+  Input,
+} from "@chakra-ui/react";
+import { SearchIcon } from "@chakra-ui/icons";
+import {algoliasearch} from "algoliasearch";
+import { InstantSearch, SearchBox, Hits } from "react-instantsearch";
+import { Link } from "react-router-dom";
+import debounce from "lodash.debounce";
+import 'instantsearch.css/themes/satellite.css';
 
-function Search() {
-  const {isOpen, onOpen, onClose} = useDisclosure()
-  const {user, isLoading, getUserProfile, setUser} = useSearchUser()
-  const searchRef = useRef(null)
-  const handleSearchUser = (e) => {
-    e.preventDefault()
-    getUserProfile(searchRef.current.value)
-  }
-  console.log(user)
+
+const Search = () => {
+  // Define the Hit component to display individual search results
+  const Hit = ({ hit }) => {
+    return (
+      <Flex justifyContent={"space-between"} alignItems={"center"} w={"full"}>
+        <Flex alignItems={"center"} gap={2}>
+          <Link to={`/${hit?.username}`}>
+            <Avatar src={hit?.profilePicURL} size={"md"} />
+          </Link>
+          <VStack spacing={2} alignItems={"flex-start"}>
+            <Link to={`/${hit?.username}`}>
+              <Box fontSize={14} fontWeight={"bold"} color={"black"}>
+                {hit?.fullName}
+              </Box>
+            </Link>
+            <Link to={`/${hit?.username}`}>
+              <Box fontSize={11} fontWeight={"bold"} color={"black"}>
+                {hit?.username}
+              </Box>
+            </Link>
+          </VStack>
+        </Flex>
+      </Flex>
+    );
+  };
+
+  const [searchClient, setSearchClient] = useState(null);
+
+  const { isOpen, onOpen, onClose } = useDisclosure(); // Modal state management
+
+  useEffect(() => {
+    setSearchClient(
+      algoliasearch("WF37DEBW6A", "30a3d4c63547d119e7cdb63d73df1b8f")
+    );
+  }, []);
+
   return (
-    <>
+    <VStack p={0} m={0} width="full">
+      {/* Button to open the search modal */}
       <Tooltip
-      hasArrow
-      label={"Search"}
-      placement="right"
-      ml={1}
-      openDelay={500}
-      display={{base: "block", md: "none"}}
+        hasArrow
+        label={"Search"}
+        placement="right"
+        ml={1}
+        openDelay={500}
+        display={{ base: "block", md: "none" }}
       >
-          <Flex
+        <Flex
           display={"flex"}
           alignItems={"center"}
           gap={4}
-          _hover={{bg:"whiteAlpha.400"}}
+          _hover={{ bg: "whiteAlpha.400" }}
           borderRadius={6}
           p={2}
-          w={{base: 10, md:"full"}}
-          justifyContent={{base: "center", md: "flex-start"}}
+          w={{ base: 10, md: "full" }}
+          justifyContent={{ base: "center", md: "flex-start" }}
           onClick={onOpen}
-          >
-              <SearchLogo />
-              <Box display={{base:"none", md:"block"}}>
-                  Search
-              </Box>
-          </Flex>
+        >
+          <SearchIcon color="white" />
+          <Box display={{ base: "none", md: "block" }}>Search</Box>
+        </Flex>
       </Tooltip>
 
-      <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      motionPreset="slideInLeft"
-      >
+      {/* Chakra UI Modal */}
+      <Modal isOpen={isOpen} onClose={onClose} motionPreset="slideInLeft">
         <ModalOverlay />
-        <ModalContent bg={"black"} border={"1px solid gray"} maxW={"400px"}>
-          <ModalHeader>
-            Search user
-          </ModalHeader>
-          <ModalCloseButton />
+        <ModalContent bg="black" border="1px solid gray" maxW="400px">
+          <ModalHeader color="white">Search Users</ModalHeader>
+          <ModalCloseButton color="white" />
           <ModalBody pb={6}>
-            <form onSubmit={handleSearchUser}>
-              <FormControl>
-                <Input placeholder='user' ref={searchRef} />
-              </FormControl>
-              <Flex w={"full"} justifyContent={"flex-end"}>
-                <Button type="submit" isLoading={isLoading} my={4} size={"sm"} ml={"auto"}>
-                  Search
-                </Button>
+            {searchClient && (
+              <Flex mx="auto" w="full" direction="column">
+                <InstantSearch searchClient={searchClient} indexName="index">
+                  <FormControl>
+                    <SearchBox
+                      searchAsYouType={true}
+                      submitIconComponent={() => <SearchIcon color="black" />}
+                      resetIconComponent={() => null}
+                      translations={{ placeholder: "Search users..." }}
+                      
+
+                    />
+                  </FormControl>
+                  <Box mt={4} w="full" zIndex="10">
+                    <Hits hitComponent={Hit} />
+                  </Box>
+                  
+                </InstantSearch>
               </Flex>
-            </form>
-            {user && <SuggestedUser user={user} setUser={setUser}/>}
+            )}
           </ModalBody>
         </ModalContent>
       </Modal>
+    </VStack>
+  );
+};
 
-    </>  
-  )
-}
-
-export default Search
+export default Search;
