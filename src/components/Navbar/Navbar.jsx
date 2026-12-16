@@ -6,7 +6,7 @@ function Navbar() {
   return (
     <Container maxW="container.lg" my={4}>
         <Flex w={"full"} justifyContent={{base: "center", sm: "space-between"}} alignItems={"center"}>
-            <Image src="/logo.png" h={20} display={{base: "none", sm: "block"}} cursor={"pointer"}/>
+            <Image src="/logo.png" h={20} display={{base: "none", sm: "block"}} cursor={"pointer"} filter={"brightness(0) invert(1)"}/>
             <Flex gap={4}>
                 <Link to="/auth">
                     <Button colorScheme={"blue"} size={"sm"}>

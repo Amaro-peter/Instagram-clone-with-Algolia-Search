@@ -9,7 +9,8 @@ export default function AuthForm() {
   return <>
     <Box border={"1px solid gray"} borderRadius={4} padding={5}>
       <VStack spacing={4}>
-        <Image src='/logo.png' h={24} cursor={"pointer"} alt='Insta Logo' />
+        {/* logo.png é escuro; no fundo preto ele fica branco */}
+        <Image src='/logo.png' h={24} cursor={"pointer"} alt='Insta Logo' filter={"brightness(0) invert(1)"} />
 
 
         {isLogin ? <Login /> : <Signup />}
